@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>微光 Lumi · 聊天交友</title>
+<style>
+  :root{
+    --brand:#5b6cff;
+    --brand-2:#9b5cff;
+    --ink:#111827;
+    --ink-2:#6b7280;
+    --line:#eceef4;
+    --bg:#f5f6fb;
+    --card:#ffffff;
+    --radius:18px;
+    --safe: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#0b0d18;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    gap:56px;padding:40px;
+    overflow:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:-20%;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(91,108,255,.34), transparent 42%),
+      radial-gradient(circle at 82% 78%, rgba(155,92,255,.30), transparent 46%),
+      radial-gradient(circle at 70% 12%, rgba(56,189,248,.14), transparent 38%);
+    filter:blur(10px);pointer-events:none;
+  }
+
+  /* ---------- 左侧介绍 ---------- */
+  .intro{width:340px;color:#fff;position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .brand .mark{
+    width:46px;height:46px;border-radius:15px;
+    background:linear-gradient(140deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;font-size:22px;
+    box-shadow:0 12px 30px rgba(91,108,255,.45);
+  }
+  .brand h1{font-size:24px;margin:0;letter-spacing:.5px}
+  .brand p{margin:2px 0 0;font-size:12px;color:#9aa3c7;letter-spacing:2px}
+  .intro h2{font-size:30px;line-height:1.35;margin:0 0 14px;font-weight:700}
+  .intro h2 em{font-style:normal;background:linear-gradient(100deg,#8ea2ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .intro .desc{font-size:14px;line-height:1.8;color:#a6adc9;margin:0 0 26px}
+  .feat{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:12px}
+  .feat li{display:flex;gap:10px;font-size:13.5px;color:#c3c9e2;align-items:flex-start}
+  .feat i{
+    width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;
+    background:rgba(255,255,255,.08);font-style:normal;font-size:12px;color:#9fb0ff;
+  }
+  .intro .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);color:#fff;font-size:13.5px;cursor:pointer;
+    transition:.2s;
+  }
+  .intro .btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  .hint{font-size:12px;color:#727a99;line-height:1.7;margin-top:20px}
+  .hint b{color:#9aa3c7;font-weight:600}
+
+  /* ---------- 手机外壳 ---------- */
+  .device{position:relative;z-index:2}
+  .phone{
+    width:392px;height:816px;background:#0e1018;border-radius:58px;padding:11px;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,.09),
+      0 40px 90px rgba(0,0,0,.65),
+      0 0 120px rgba(91,108,255,.18);
+    position:relative;
+  }
+  .phone::after{
+    content:"";position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+    width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.28);
+  }
+  .screen{
+    position:relative;width:100%;height:100%;border-radius:47px;overflow:hidden;
+    background:var(--bg);display:flex;flex-direction:column;
+  }
+  .dynamic-island{
+    position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:104px;height:27px;border-radius:16px;background:#0b0d14;z-index:60;
+  }
+  .statusbar{
+    position:absolute;top:0;left:0;right:0;height:48px;z-index:55;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 26px 0;font-size:12.5px;font-weight:600;color:#111827;
+    pointer-events:none;
+  }
+  .statusbar.light{color:#fff}
+  .statusbar .icons{display:flex;gap:5px;align-items:center;opacity:.9}
+  .statusbar svg{display:block}
+
+  /* ---------- 通用 ---------- */
+  .hidden{display:none !important}
+  .view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:10}
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .nav{
+    padding:52px 18px 10px;display:flex;align-items:center;gap:10px;
+    background:rgba(245,246,251,.92);backdrop-filter:blur(18px);
+    position:relative;z-index:20;border-bottom:1px solid transparent;
+  }
+  .nav h3{margin:0;font-size:19px;font-weight:700;letter-spacing:.2px}
+  .nav .sub{font-size:11.5px;color:var(--ink-2);margin-top:2px}
+  .nav .spacer{flex:1}
+  .icon-btn{
+    width:34px;height:34px;border-radius:11px;border:0;background:transparent;
+    display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:.15s;
+  }
+  .icon-btn:hover{background:rgba(17,24,39,.06)}
+  .icon-btn:active{transform:scale(.94)}
+
+  /* ---------- 登录 ---------- */
+  #view-login{background:linear-gradient(165deg,#5b6cff 0%,#7b5cff 48%,#a45cff 100%)}
+  .login-wrap{flex:1;display:flex;flex-direction:column;padding:0 30px;color:#fff;position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .login-wrap::-webkit-scrollbar{display:none}
+  .login-hero{padding-top:96px;flex:none}
+  .login-logo{
+    width:64px;height:64px;border-radius:21px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;font-size:30px;margin-bottom:24px;
+    border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);
+  }
+  .login-hero h1{font-size:31px;margin:0 0 10px;letter-spacing:1px}
+  .login-hero p{margin:0;font-size:13.5px;color:rgba(255,255,255,.78);line-height:1.7}
+  .login-form{margin-top:34px}
+  .field{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+    border-radius:14px;padding:4px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;
+    transition:.2s;
+  }
+  .field:focus-within{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+  .field input{
+    flex:1;height:44px;border:0;background:transparent;color:#fff;font-size:15px;outline:none;
+    font-family:inherit;
+  }
+  .field input::placeholder{color:rgba(255,255,255,.58)}
+  .primary{
+    width:100%;height:50px;border-radius:14px;border:0;margin-top:8px;
+    background:#fff;color:#5b6cff;font-size:15.5px;font-weight:700;cursor:pointer;
+    transition:.18s;font-family:inherit;
+  }
+  .primary:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+  .primary:disabled{opacity:.6;cursor:default;transform:none}
+  .login-foot{display:flex;justify-content:space-between;margin-top:14px;font-size:12.5px}
+  .login-foot a{color:rgba(255,255,255,.82);text-decoration:none;cursor:pointer}
+  .login-foot a:hover{color:#fff}
+  .demo{
+    margin-top:auto;padding:26px 0 26px;font-size:12px;color:rgba(255,255,255,.72);
+    width:100%;min-width:0;
+  }
+  .demo .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;width:100%;min-width:0}
+  .chip{
+    padding:7px 11px;border-radius:20px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.2);font-size:11.5px;color:#fff;cursor:pointer;
+    flex:none;
+  }
+  .chip:hover{background:rgba(255,255,255,.24)}
+
+  /* ---------- 会话列表 ---------- */
+  .chat-item{display:flex;gap:12px;padding:12px 16px;align-items:center;cursor:pointer;transition:.14s}
+  .chat-item:hover{background:rgba(255,255,255,.75)}
+  .chat-item:active{background:#eef0f8}
+  .avatar{
+    width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
+    color:#fff;font-size:17px;font-weight:600;flex:none;position:relative;letter-spacing:.5px;
+  }
+  .avatar.sm{width:36px;height:36px;border-radius:12px;font-size:14px}
+  .avatar.lg{width:64px;height:64px;border-radius:21px;font-size:23px}
+  .avatar .dot{
+    position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;
+    background:#22c55e;border:2.5px solid var(--bg);
+  }
+  .chat-main{flex:1;min-width:0}
+  .chat-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .chat-name{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-time{font-size:11px;color:#9ca3af;flex:none}
+  .chat-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+  .chat-preview{font-size:12.5px;color:#8a90a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .badge{
+    min-width:18px;height:18px;border-radius:9px;background:#ff4d67;color:#fff;
+    font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 5px;flex:none;
+  }
+  .empty{padding:80px 30px;text-align:center;color:#9aa0b4;font-size:13px;line-height:1.9}
+  .empty .big{font-size:40px;margin-bottom:12px;opacity:.5}
+
+  /* ---------- 底部 tab ---------- */
+  .tabbar{
+    height:calc(64px + var(--safe));padding-bottom:var(--safe);
+    display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);
+    border-top:1px solid var(--line);flex:none;z-index:30;
+  }
+  .tab{
+    flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;color:#9aa0b4;cursor:pointer;font-family:inherit;
+    position:relative;padding-top:6px;
+  }
+  .tab span{font-size:10px;letter-spacing:.2px}
+  .tab.on{color:var(--brand)}
+  .tab .pill{position:absolute;top:2px;width:22px;height:3px;border-radius:3px;background:transparent}
+  .tab.on .pill{background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+  .tab .n{
+    position:absolute;top:3px;right:calc(50% - 25px);min-width:15px;height:15px;
+    border-radius:8px;background:#ff4d67;color:#fff;font-size:9px;display:grid;place-items:center;padding:0 4px;
+  }
+
+  /* ---------- 聊天页 ---------- */
+  #page-chat{
+    position:absolute;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;
+    transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);
+  }
+  #page-chat.show{transform:translateX(0)}
+  .chat-nav{
+    padding:50px 12px 10px;display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.9);backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);flex:none;z-index:10;
+  }
+  .chat-nav .title{flex:1;text-align:center;min-width:0}
+  .chat-nav .title b{font-size:15.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-nav .title small{font-size:10.5px;color:#22c55e;font-weight:500}
+  .chat-nav .title small.off{color:#9ca3af}
+  .msg-list{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+  .msg-list::-webkit-scrollbar{display:none}
+  .day{align-self:center;font-size:10.5px;color:#9aa0b4;background:rgba(255,255,255,.7);padding:3px 10px;border-radius:8px}
+  .msg{display:flex;gap:8px;align-items:flex-start;max-width:100%}
+  .msg.me{justify-content:flex-end}
+  .msg .avatar{width:34px;height:34px;border-radius:11px;font-size:13px}
+  .msg-body{display:flex;flex-direction:column;gap:4px;max-width:74%}
+  .msg.me .msg-body{align-items:flex-end;margin-right:2px}
+  .msg .who{font-size:10px;color:#9aa0b4;padding:0 2px}
+  .bubble{
+    padding:9px 13px;border-radius:16px;background:#fff;font-size:14.5px;line-height:1.5;
+    word-break:break-word;white-space:pre-wrap;box-shadow:0 1px 2px rgba(16,24,40,.05);
+    border-bottom-left-radius:5px;
+  }
+  .msg.me .bubble{
+    background:linear-gradient(135deg,#5b6cff,#8b5cf6);color:#fff;border-bottom-left-radius:16px;
+    border-bottom-right-radius:5px;box-shadow:0 6px 16px rgba(91,108,255,.28);
+  }
+  .bubble.img{padding:3px;border-radius:16px;overflow:hidden;background:#fff;line-height:0;max-width:220px}
+  .msg.me .bubble.img{background:linear-gradient(135deg,#5b6cff,#8b5cf6)}
+  .bubble img{width:100%;display:block;border-radius:13px;max-height:280px;object-fit:cover;cursor:zoom-in}
+  .bubble video{width:100%;display:block;border-radius:13px;max-height:300px;background:#000}
+  .bubble.pending{opacity:.55}
+  .tag{font-size:10px;color:#9aa0b4;padding:0 2px}
+  .typing{font-size:11px;color:#8a90a2;padding:2px 8px 10px;display:none}
+  .typing.show{display:block}
+  .composer{
+    flex:none;border-top:1px solid var(--line);background:rgba(255,255,255,.96);
+    backdrop-filter:blur(20px);padding:8px 10px calc(10px + var(--safe));
+    display:flex;align-items:flex-end;gap:8px;
+  }
+  .composer textarea{
+    flex:1;border:0;outline:none;resize:none;background:#f2f3f8;border-radius:19px;
+    padding:10px 14px;font-size:14.5px;font-family:inherit;line-height:1.4;max-height:96px;
+    color:var(--ink);
+  }
+  .send{
+    width:38px;height:38px;border-radius:50%;border:0;flex:none;cursor:pointer;
+    background:linear-gradient(135deg,#5b6cff,#8b5cf6);color:#fff;display:grid;place-items:center;
+    transition:.15s;
+  }
+  .send:disabled{background:#dfe1ea;color:#a8adbd;cursor:default}
+  .send:active:not(:disabled){transform:scale(.93)}
+
+  /* ---------- 通讯录 / 发现 / 我 ---------- */
+  .section-label{font-size:11px;color:#9aa0b4;padding:16px 18px 6px;letter-spacing:.6px}
+  .row-item{display:flex;gap:12px;align-items:center;padding:11px 18px;background:#fff;cursor:pointer}
+  .row-item:hover{background:#fafbff}
+  .row-item .nm{font-size:14.5px;font-weight:500}
+  .row-item .ds{font-size:11.5px;color:#9aa0b4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row-item .go{color:#c7cbd8}
+  .card .row-item + .row-item{border-top:1px solid var(--line)}
+  .card{background:#fff;border-radius:16px;margin:12px;overflow:hidden;box-shadow:0 2px 10px rgba(16,24,40,.04)}
+  .profile-head{padding:26px 20px 22px;background:linear-gradient(150deg,#5b6cff,#9b5cff);color:#fff;display:flex;gap:14px;align-items:center}
+  .profile-head .nm{font-size:19px;font-weight:700}
+  .profile-head .ph{font-size:12px;opacity:.8;margin-top:4px}
+  .discover-card{
+    margin:12px;padding:14px;border-radius:18px;background:#fff;display:flex;gap:12px;align-items:center;
+    box-shadow:0 2px 10px rgba(16,24,40,.04);
+  }
+  .discover-card .info{flex:1;min-width:0}
+  .btn-sm{
+    border:0;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;
+    background:linear-gradient(135deg,#5b6cff,#8b5cf6);color:#fff;font-family:inherit;
+  }
+  .btn-sm.ghost{background:#f2f3f8;color:#6b7280}
+  .searchbar{margin:10px 14px 4px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:0 12px;border:1px solid var(--line)}
+  .searchbar input{flex:1;height:40px;border:0;outline:none;font-size:13.5px;background:transparent;font-family:inherit}
+
+  /* ---------- 弹层 ---------- */
+  .sheet-mask{position:absolute;inset:0;background:rgba(10,12,22,.42);z-index:70;display:none;align-items:flex-end}
+  .sheet-mask.show{display:flex}
+  .sheet{width:100%;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px calc(20px + var(--safe));animation:up .25s ease}
+  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet h4{margin:0 0 14px;font-size:16px}
+  .sheet .opt{display:flex;gap:12px;align-items:center;padding:13px 6px;border-radius:12px;cursor:pointer;font-size:14.5px}
+  .sheet .opt:hover{background:#f7f8fd}
+  .sheet input[type=text]{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:14px;outline:none;font-family:inherit;margin-bottom:12px}
+  .toast{
+    position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:90;
+    background:rgba(17,24,39,.9);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:.22s;max-width:80%;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .lightbox{position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:95;display:none;align-items:center;justify-content:center;padding:16px}
+  .lightbox.show{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+
+  @media (max-width: 860px){
+    body{padding:0;gap:0;display:block;background:#0b0d18}
+    .statusbar{display:none}
+    .nav{padding-top:22px}
+    .chat-nav{padding-top:16px}
+    .login-hero{padding-top:64px}
+    .intro{display:none}
+    .device{width:100vw;height:100dvh}
+    .phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:var(--bg)}
+    .phone::after,.dynamic-island{display:none}
+    .screen{border-radius:0}
+  }
+</style>
+</head>
+<body>
+
+<aside class="intro">
+  <div class="brand">
+    <div class="mark">✦</div>
+    <div>
+      <h1>微光 Lumi</h1>
+      <p>MEET THE SAME FREQUENCY</p>
+    </div>
+  </div>
+  <h2>遇见<em>同频</em>的人，<br/>从一句你好开始</h2>
+  <p class="desc">一个可运行的聊天交友 App Demo：单聊、群聊、图片与视频消息、未读与在线状态，全部走真实服务端与 WebSocket 实时链路。</p>
+
+  <ul class="feat">
+    <li><i>1</i><span>手机号注册登录，JWT 会话保持</span></li>
+    <li><i>2</i><span>实时消息、正在输入、已读回执、在线状态</span></li>
+    <li><i>3</i><span>图片 / 视频消息，服务端本地存储</span></li>
+    <li><i>4</i><span>好友、单聊、多人群聊、会话未读数</span></li>
+    <li><i>5</i><span>同源 Android 工程，可直接打包安装</span></li>
+  </ul>
+
+  <button class="btn" onclick="openSecondDevice()">
+    ↗ 打开第二台设备（双端互聊）
+  </button>
+
+  <p class="hint">
+    演示账号 <b>13800000001 ~ 13800000005</b>，密码统一 <b>123456</b>。<br/>
+    在两台设备上分别登录不同账号，即可看到实时收发。
+  </p>
+</aside>
+
+<div class="device">
+  <div class="phone">
+    <div class="screen">
+      <div class="dynamic-island"></div>
+      <div class="statusbar" id="statusbar">
+        <span id="clock">9:41</span>
+        <span class="icons">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 10.5 5.6 7.9a3.4 3.4 0 0 1 4.8 0L8 10.5Zm-4.2-4.6L2.2 4.3a8.2 8.2 0 0 1 11.6 0l-1.6 1.6a5.9 5.9 0 0 0-8.4 0Z"/></svg>
+          <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".5" y=".5" width="19" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="7" rx="1.8" fill="currentColor"/><path d="M21.5 4v3a2 2 0 0 0 0-3Z" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- 登录 -->
+      <div class="view" id="view-login">
+        <div class="login-wrap">
+          <div class="login-hero">
+            <div class="login-logo">✦</div>
+            <h1 id="login-title">欢迎回来</h1>
+            <p id="login-sub">登录后继续和朋友们聊天</p>
+          </div>
+
+          <div class="login-form">
+            <div class="field">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>
+              <input id="in-phone" inputmode="numeric" maxlength="11" placeholder="手机号" />
+            </div>
+            <div class="field" id="nick-field" style="display:none">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
+              <input id="in-nick" maxlength="20" placeholder="给自己起个昵称" />
+            </div>
+            <div class="field">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="in-pwd" type="password" placeholder="密码（至少 6 位）" />
+            </div>
+            <button class="primary" id="btn-auth">登 录</button>
+            <div class="login-foot">
+              <a id="toggle-mode">没有账号？注册一个</a>
+              <a onclick="quickLogin('13800000001')">用演示账号进入</a>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div>演示账号，点一下直接登录</div>
+            <div class="row">
+              <span class="chip" onclick="quickLogin('13800000001')">林小满</span>
+              <span class="chip" onclick="quickLogin('13800000002')">陈屿</span>
+              <span class="chip" onclick="quickLogin('13800000003')">Aki</span>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <span class="chip" onclick="quickLogin('13800000004')">老周</span>
+              <span class="chip" onclick="quickLogin('13800000005')">苏喂喂</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主应用 -->
+      <div class="view hidden" id="view-app" style="z-index:12">
+        <div class="scroll" id="main-scroll">
+          <div id="page-chats"></div>
+          <div id="page-contacts" class="hidden"></div>
+          <div id="page-discover" class="hidden"></div>
+          <div id="page-me" class="hidden"></div>
+        </div>
+
+        <nav class="tabbar" id="tabbar">
+          <button class="tab on" data-tab="chats">
+            <span class="pill"></span>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 12.5c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4.5 20.5l1.2-3.6A6.6 6.6 0 0 1 4 12.5c0-3.9 3.6-7 8-7s8 3.1 8 7Z"/></svg>
+            <span>消息</span><em class="n hidden"></em>
+          </button>
+          <button class="tab" data-tab="contacts">
+            <span class="pill"></span>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c0-3.3 2.8-5.2 6.2-5.2s6.2 1.9 6.2 5.2"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6.2M17.5 14.6c2.2.4 3.7 1.9 3.7 4.9"/></svg>
+            <span>通讯录</span>
+          </button>
+          <button class="tab" data-tab="discover">
+            <span class="pill"></span>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke-linejoin="round"/></svg>
+            <span>发现</span>
+          </button>
+          <button class="tab" data-tab="me">
+            <span class="pill"></span>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
+            <span>我</span>
+          </button>
+        </nav>
+
+        <!-- 聊天页 -->
+        <div id="page-chat">
+          <div class="chat-nav">
+            <button class="icon-btn" onclick="closeChat()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div class="title">
+              <b id="chat-title">会话</b>
+              <small id="chat-status">在线</small>
+            </div>
+            <button class="icon-btn" onclick="toast('群聊信息 / 设置待接入')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+          </div>
+          <div class="msg-list" id="msg-list"></div>
+          <div class="typing" id="typing">对方正在输入…</div>
+          <div class="composer">
+            <button class="icon-btn" onclick="pickMedia()" title="发送图片或视频">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <textarea id="input" rows="1" placeholder="说点什么…"></textarea>
+            <button class="send" id="btn-send" onclick="sendText()" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 4l-7 16-2.5-6.5L4 12Z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-mask" id="sheet-mask" onclick="if(event.target===this)closeSheet()">
+          <div class="sheet" id="sheet"></div>
+        </div>
+        <div class="toast" id="toast"></div>
+        <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')"><img id="lightbox-img" alt="" /></div>
+      </div>
+
+      <div class="toast" id="toast-global" style="z-index:200"></div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept="image/*,video/*" class="hidden" />
+
+<script>
+/* ============================ 基础设施 ============================ */
+const $ = (s) => document.querySelector(s);
+const GUEST = new URLSearchParams(location.search).has('as');
+const store = {
+  get: (k) => (GUEST ? sessionStorage : localStorage).getItem(k),
+  set: (k, v) => (GUEST ? sessionStorage : localStorage).setItem(k, v),
+  del: (k) => (GUEST ? sessionStorage : localStorage).removeItem(k),
+};
+
+const state = {
+  token: store.get('token'),
+  me: null,
+  chats: [],
+  friends: [],
+  current: null,
+  messages: new Map(),
+  ws: null,
+  activeTab: 'chats',
+  typingTimer: null,
+  sheetPick: new Set(),
+};
+
+const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const AVATAR_COLORS = [
+  ['#5b6cff', '#8b5cf6'],
+  ['#f97316', '#f43f5e'],
+  ['#06b6d4', '#3b82f6'],
+  ['#10b981', '#14b8a6'],
+  ['#eab308', '#f97316'],
+  ['#ec4899', '#8b5cf6'],
+  ['#6366f1', '#0ea5e9'],
+  ['#f43f5e', '#fb923c'],
+];
+
+function avatar(user, cls = '') {
+  const id = typeof user === 'object' ? user.id : user;
+  const name = typeof user === 'object' ? user.nickname || '?' : '?';
+  const avatarUrl = typeof user === 'object' ? user.avatar : null;
+  const [a, b] = AVATAR_COLORS[(Number(id) || 0) % AVATAR_COLORS.length];
+  const raw = String(name).trim() || '?';
+  const isAscii = /^[\x00-\x7F]+$/.test(raw);
+  const label = isAscii ? raw.slice(0, 2).toUpperCase() : raw.slice(-2);
+  const inner = avatarUrl
+    ? `<img src="${esc(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" alt=""/>`
+    : esc(label);
+  const online = typeof user === 'object' && user.online ? '<span class="dot"></span>' : '';
+  return `<div class="avatar ${cls}" style="background:linear-gradient(140deg,${a},${b})">${inner}${online}</div>`;
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (sameDay) return hm;
+  const y = new Date(now.getTime() - 864e5);
+  if (d.toDateString() === y.toDateString()) return '昨天 ' + hm;
+  const diff = (now - d) / 864e5;
+  if (diff < 7) return '周' + '日一二三四五六'[d.getDay()] + ' ' + hm;
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function preview(m) {
+  if (!m) return '';
+  if (m.type === 'image') return '[图片]';
+  if (m.type === 'video') return '[视频]';
+  return m.content || '';
+}
+
+function toast(msg) {
+  const el = $('#toast-global');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (state.token) headers.Authorization = 'Bearer ' + state.token;
+  if (opts.body && !(opts.body instanceof Blob)) {
+    headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401) logout();
+    throw new Error(data.error || '网络异常');
+  }
+  return data;
+}
+
+/* ============================ 登录 ============================ */
+let authMode = 'login';
+
+$('#toggle-mode').onclick = () => {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  const isReg = authMode === 'register';
+  $('#nick-field').style.display = isReg ? 'flex' : 'none';
+  $('#login-title').textContent = isReg ? '创建账号' : '欢迎回来';
+  $('#login-sub').textContent = isReg ? '只要 10 秒，开始遇见同频的人' : '登录后继续和朋友们聊天';
+  $('#btn-auth').textContent = isReg ? '注册并进入' : '登 录';
+  $('#toggle-mode').textContent = isReg ? '已有账号？直接登录' : '没有账号？注册一个';
+};
+
+async function doAuth() {
+  const phone = $('#in-phone').value.trim();
+  const password = $('#in-pwd').value;
+  const nickname = $('#in-nick').value.trim();
+  if (!/^1\d{10}$/.test(phone)) return toast('请输入 11 位手机号');
+  if (password.length < 6) return toast('密码至少 6 位');
+  if (authMode === 'register' && !nickname) return toast('给自己起个昵称吧');
+
+  const btn = $('#btn-auth');
+  btn.disabled = true;
+  btn.textContent = '请稍候…';
+  try {
+    const data = await api('/api/auth/' + (authMode === 'login' ? 'login' : 'register'), {
+      method: 'POST',
+      body: authMode === 'login' ? { phone, password } : { phone, password, nickname },
+    });
+    state.token = data.token;
+    store.set('token', data.token);
+    await enterApp();
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === 'login' ? '登 录' : '注册并进入';
+  }
+}
+
+$('#btn-auth').onclick = doAuth;
+$('#in-pwd').onkeydown = (e) => { if (e.key === 'Enter') doAuth(); };
+$('#in-phone').onkeydown = (e) => { if (e.key === 'Enter') doAuth(); };
+
+async function quickLogin(phone) {
+  $('#in-phone').value = phone;
+  $('#in-pwd').value = '123456';
+  authMode = 'login';
+  await doAuth();
+}
+
+function logout() {
+  store.del('token');
+  state.token = null;
+  state.me = null;
+  if (state.ws) { try { state.ws.close(); } catch {} state.ws = null; }
+  $('#view-app').classList.add('hidden');
+  $('#view-login').classList.remove('hidden');
+  $('#statusbar').classList.remove('light');
+}
+
+/* ============================ 进入主界面 ============================ */
+async function enterApp() {
+  const { user } = await api('/api/me');
+  state.me = user;
+  $('#view-login').classList.add('hidden');
+  $('#view-app').classList.remove('hidden');
+  $('#main-scroll').scrollTop = 0;
+  await Promise.all([loadChats(), loadFriends()]);
+  connectWS();
+  switchTab('chats');
+}
+
+function connectWS() {
+  if (state.ws) { try { state.ws.close(); } catch {} }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(state.token)}`);
+  state.ws = ws;
+
+  ws.onmessage = (ev) => {
+    let d;
+    try { d = JSON.parse(ev.data); } catch { return; }
+    handleWS(d);
+  };
+  ws.onclose = () => {
+    if (state.token) setTimeout(connectWS, 1800);
+  };
+  ws.onerror = () => {};
+
+  setInterval(() => {
+    if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify({ type: 'ping' }));
+  }, 25000);
+}
+
+function handleWS(d) {
+  switch (d.type) {
+    case 'ready':
+      state.chats = d.chats || [];
+      renderChats();
+      break;
+    case 'message': {
+      const m = d.message;
+      if (state.current && m.chatId === state.current.id) {
+        appendMessage(m);
+        markRead(m.chatId);
+      }
+      const c = state.chats.find((x) => x.id === m.chatId);
+      if (c) {
+        c.lastMessage = m;
+        c.updatedAt = m.createdAt;
+        if (!(state.current && state.current.id === m.chatId) && m.senderId !== state.me.id) {
+          c.unread = (c.unread || 0) + 1;
+        }
+        state.chats.sort((a, b) => b.updatedAt - a.updatedAt);
+        renderChats();
+      } else {
+        loadChats();
+      }
+      break;
+    }
+    case 'sent':
+      if (state.current && d.message.chatId === state.current.id) appendMessage(d.message);
+      break;
+    case 'typing':
+      if (state.current && d.chatId === state.current.id) {
+        $('#typing').classList.add('show');
+        clearTimeout(state.typingTimer);
+        state.typingTimer = setTimeout(() => $('#typing').classList.remove('show'), 1600);
+      }
+      break;
+    case 'presence': {
+      const u = state.friends.find((f) => f.id === d.userId);
+      if (u) u.online = d.online;
+      if (state.current) {
+        const mem = (state.current.members || []).find((m) => m.id === d.userId);
+        if (mem) mem.online = d.online;
+        updateChatStatus();
+      }
+      renderContacts();
+      break;
+    }
+    case 'friend':
+      loadFriends();
+      loadChats();
+      toast(`${d.user.nickname} 已是你好友`);
+      break;
+  }
+}
+
+/* ============================ 会话列表 ============================ */
+async function loadChats() {
+  const { chats } = await api('/api/chats');
+  state.chats = chats;
+  renderChats();
+}
+
+function renderChats() {
+  const total = state.chats.reduce((n, c) => n + (c.unread || 0), 0);
+  const badge = document.querySelector('.tab[data-tab="chats"] .n');
+  if (badge) {
+    badge.textContent = total > 99 ? '99+' : total;
+    badge.classList.toggle('hidden', total === 0);
+  }
+
+  const el = $('#page-chats');
+  el.innerHTML = `
+    <div class="nav">
+      <div>
+        <h3>消息</h3>
+        <div class="sub">${state.chats.length} 个会话 · ${state.chats.filter((c) => c.unread).length} 条未读</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="openNewGroup()" title="发起群聊">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div id="chat-list"></div>
+  `;
+
+  const list = $('#chat-list');
+  if (!state.chats.length) {
+    list.innerHTML = `<div class="empty"><div class="big">◇</div>还没有会话<br/>去通讯录找个人聊聊吧</div>`;
+    return;
+  }
+
+  list.innerHTML = state.chats
+    .map((c) => {
+      const other = c.type === 'direct' ? (c.members || []).find((m) => m.id !== state.me.id) : c;
+      const last = c.lastMessage;
+      const prefix =
+        last && c.type === 'group' && last.senderId !== state.me.id ? esc(last.senderName) + '：' : '';
+      return `
+      <div class="chat-item" onclick="openChat(${c.id})">
+        ${avatar(c.type === 'direct' ? other || c : { id: c.id + 100, nickname: c.name, online: false })}
+        <div class="chat-main">
+          <div class="chat-top">
+            <div class="chat-name">${esc(c.name)}${c.type === 'group' ? `<span style="font-size:10px;color:#9aa0b4;font-weight:400"> (${c.memberCount})</span>` : ''}</div>
+            <div class="chat-time">${fmtTime(c.updatedAt)}</div>
+          </div>
+          <div class="chat-bottom">
+            <div class="chat-preview">${last ? (last.type === 'text' ? prefix + esc(last.content) : prefix + preview(last)) : '开始聊天吧'}</div>
+            ${c.unread ? `<div class="badge">${c.unread > 99 ? '99+' : c.unread}</div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    })
+    .join('');
+}
+
+/* ============================ 聊天页 ============================ */
+async function openChat(chatId) {
+  const chat = state.chats.find((c) => c.id === chatId) || { id: chatId, name: '会话', members: [] };
+  state.current = chat;
+  $('#page-chat').classList.add('show');
+  $('#chat-title').textContent = chat.name;
+  updateChatStatus();
+  $('#msg-list').innerHTML = `<div class="day">加载中…</div>`;
+
+  try {
+    const { messages } = await api(`/api/chats/${chatId}/messages?limit=50`);
+    state.messages.set(chatId, messages);
+    renderMessages(messages);
+    markRead(chatId);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function closeChat() {
+  $('#page-chat').classList.remove('show');
+  state.current = null;
+  $('#typing').classList.remove('show');
+}
+
+function updateChatStatus() {
+  const c = state.current;
+  if (!c) return;
+  const el = $('#chat-status');
+  if (c.type === 'group') {
+    el.textContent = `${c.memberCount} 位成员`;
+    el.className = 'off';
+    return;
+  }
+  const other = (c.members || []).find((m) => m.id !== state.me.id);
+  const online = other && other.online;
+  el.textContent = online ? '在线' : '离线';
+  el.className = online ? '' : 'off';
+}
+
+function renderMessages(list) {
+  const el = $('#msg-list');
+  el.innerHTML = '';
+  let lastDay = '';
+  for (const m of list) {
+    const day = new Date(m.createdAt).toDateString();
+    if (day !== lastDay) {
+      const d = new Date(m.createdAt);
+      const today = new Date().toDateString();
+      const label =
+        day === today
+          ? '今天'
+          : new Date(Date.now() - 864e5).toDateString() === day
+          ? '昨天'
+          : `${d.getMonth() + 1}月${d.getDate()}日`;
+      const div = document.createElement('div');
+      div.className = 'day';
+      div.textContent = label;
+      el.appendChild(div);
+      lastDay = day;
+    }
+    el.appendChild(buildMessage(m));
+  }
+  scrollBottom();
+}
+
+function buildMessage(m) {
+  const me = m.senderId === state.me.id;
+  const row = document.createElement('div');
+  row.className = 'msg ' + (me ? 'me' : 'them');
+  row.dataset.id = m.id;
+
+  const user = me
+    ? state.me
+    : { id: m.senderId, nickname: m.senderName, avatar: m.senderAvatar };
+  if (!me) row.innerHTML = avatar(user);
+
+  const body = document.createElement('div');
+  body.className = 'msg-body';
+
+  const showName = !me && state.current && state.current.type === 'group';
+  if (showName) {
+    const who = document.createElement('div');
+    who.className = 'who';
+    who.textContent = m.senderName;
+    body.appendChild(who);
+  }
+
+  if (m.type === 'text') {
+    const b = document.createElement('div');
+    b.className = 'bubble' + (m.pending ? ' pending' : '');
+    b.textContent = m.content;
+    body.appendChild(b);
+  } else if (m.type === 'image') {
+    const b = document.createElement('div');
+    b.className = 'bubble img' + (m.pending ? ' pending' : '');
+    const img = document.createElement('img');
+    img.src = m.mediaUrl;
+    img.loading = 'lazy';
+    img.onclick = () => {
+      $('#lightbox-img').src = m.mediaUrl;
+      $('#lightbox').classList.add('show');
+    };
+    b.appendChild(img);
+    body.appendChild(b);
+  } else if (m.type === 'video') {
+    const b = document.createElement('div');
+    b.className = 'bubble img' + (m.pending ? ' pending' : '');
+    const v = document.createElement('video');
+    v.src = m.mediaUrl;
+    v.controls = true;
+    v.playsInline = true;
+    b.appendChild(v);
+    body.appendChild(b);
+  }
+
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.textContent = m.pending ? '发送中…' : fmtTime(m.createdAt).replace('昨天 ', '昨天 ').slice(-5);
+  body.appendChild(tag);
+
+  row.appendChild(body);
+  return row;
+}
+
+function appendMessage(m) {
+  const list = state.messages.get(m.chatId) || [];
+  if (list.some((x) => x.id === m.id)) return;
+  const idx = list.findIndex((x) => x.pending && x.content === m.content && x.type === m.type);
+  if (idx >= 0) list.splice(idx, 1);
+  list.push(m);
+  state.messages.set(m.chatId, list);
+
+  const el = $('#msg-list');
+  if (el.querySelector('.day')) {
+    el.appendChild(buildMessage(m));
+  } else {
+    el.innerHTML = '';
+    el.appendChild(buildMessage(m));
+  }
+  scrollBottom();
+}
+
+function scrollBottom() {
+  const el = $('#msg-list');
+  requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+}
+
+async function markRead(chatId) {
+  try {
+    await api(`/api/chats/${chatId}/read`, { method: 'POST', body: {} });
+    const c = state.chats.find((x) => x.id === chatId);
+    if (c) c.unread = 0;
+    renderChats();
+  } catch {}
+}
+
+/* ---------------- 发送 ---------------- */
+const input = $('#input');
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 96) + 'px';
+  $('#btn-send').disabled = !input.value.trim();
+  if (state.current && state.ws && state.ws.readyState === 1) {
+    state.ws.send(JSON.stringify({ type: 'typing', chatId: state.current.id }));
+  }
+});
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendText();
+  }
+});
+
+async function sendText() {
+  const text = input.value.trim();
+  if (!text || !state.current) return;
+  input.value = '';
+  input.style.height = 'auto';
+  $('#btn-send').disabled = true;
+
+  const tmp = {
+    id: 'tmp-' + Date.now(),
+    chatId: state.current.id,
+    senderId: state.me.id,
+    senderName: state.me.nickname,
+    type: 'text',
+    content: text,
+    createdAt: Date.now(),
+    pending: true,
+  };
+  appendMessage(tmp);
+
+  try {
+    const { message } = await api(`/api/chats/${state.current.id}/messages`, {
+      method: 'POST',
+      body: { type: 'text', content: text },
+    });
+    removePending(tmp.id);
+    appendMessage(message);
+  } catch (e) {
+    toast(e.message);
+    removePending(tmp.id);
+  }
+}
+
+function removePending(tmpId) {
+  const list = state.messages.get(state.current?.id) || [];
+  const i = list.findIndex((x) => x.id === tmpId);
+  if (i >= 0) list.splice(i, 1);
+  const node = document.querySelector(`.msg[data-id="${tmpId}"]`);
+  if (node) node.remove();
+}
+
+function pickMedia() {
+  if (!state.current) return;
+  $('#file-input').click();
+}
+
+$('#file-input').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.size > 12 * 1024 * 1024) return toast('文件请小于 12MB');
+
+  const isVideo = file.type.startsWith('video');
+  toast(isVideo ? '视频发送中…' : '图片发送中…');
+
+  try {
+    let dataUrl;
+    let width = null, height = null;
+
+    if (isVideo) {
+      dataUrl = await fileToDataUrl(file);
+    } else {
+      const r = await compressImage(file, 1280, 0.82);
+      dataUrl = r.dataUrl;
+      width = r.width;
+      height = r.height;
+    }
+
+    const up = await api('/api/upload', { method: 'POST', body: { dataUrl, filename: file.name } });
+    const msg = {
+      type: isVideo ? 'video' : 'image',
+      mediaUrl: up.url,
+      width,
+      height,
+      duration: null,
+    };
+    const { message } = await api(`/api/chats/${state.current.id}/messages`, { method: 'POST', body: msg });
+    appendMessage(message);
+  } catch (err) {
+    toast(err.message || '发送失败');
+  }
+};
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function compressImage(file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width, height } = img;
+      const scale = Math.min(1, maxSide / Math.max(width, height));
+      width = Math.round(width * scale);
+      height = Math.round(height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      resolve({ dataUrl: canvas.toDataURL('image/jpeg', quality), width, height });
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+/* ============================ 通讯录 ============================ */
+async function loadFriends() {
+  const { friends } = await api('/api/friends');
+  state.friends = friends;
+  renderContacts();
+}
+
+function renderContacts() {
+  const el = $('#page-contacts');
+  el.innerHTML = `
+    <div class="nav">
+      <div><h3>通讯录</h3><div class="sub">${state.friends.length} 位好友</div></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="openSearch()" title="添加好友">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      </button>
+    </div>
+    <div class="searchbar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa0b4" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input placeholder="搜索好友" oninput="filterFriends(this.value)" />
+    </div>
+    <div id="friend-list"></div>
+  `;
+  renderFriendList(state.friends);
+}
+
+function renderFriendList(list) {
+  const box = $('#friend-list');
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><div class="big">◇</div>还没有好友<br/>点右上角搜索添加</div>`;
+    return;
+  }
+  box.innerHTML =
+    `<div class="section-label">好友</div>` +
+    list
+      .map(
+        (f) => `
+    <div class="row-item" onclick="startDirect(${f.id})">
+      ${avatar(f, 'sm')}
+      <div style="flex:1;min-width:0">
+        <div class="nm">${esc(f.nickname)}</div>
+        <div class="ds">${esc(f.bio || (f.online ? '在线' : '离线'))}</div>
+      </div>
+      <svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>
+    </div>`
+      )
+      .join('');
+}
+
+function filterFriends(q) {
+  const key = q.trim().toLowerCase();
+  renderFriendList(
+    state.friends.filter(
+      (f) => f.nickname.toLowerCase().includes(key) || f.phone.includes(key)
+    )
+  );
+}
+
+async function startDirect(userId) {
+  try {
+    const { chat } = await api('/api/chats/direct', { method: 'POST', body: { userId } });
+    const exists = state.chats.find((c) => c.id === chat.id);
+    if (!exists) state.chats.push(chat);
+    state.chats.sort((a, b) => b.updatedAt - a.updatedAt);
+    renderChats();
+    switchTab('chats');
+    openChat(chat.id);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function openSearch() {
+  openSheet(`
+    <h4>添加好友</h4>
+    <input type="text" id="search-key" placeholder="输入昵称或手机号" />
+    <button class="btn-sm" style="width:100%;height:40px" onclick="doSearch()">搜索</button>
+    <div id="search-result" style="margin-top:12px"></div>
+  `);
+  setTimeout(() => $('#search-key').focus(), 120);
+}
+
+async function doSearch() {
+  const q = $('#search-key').value.trim();
+  if (!q) return;
+  try {
+    const { users } = await api('/api/users/search?q=' + encodeURIComponent(q));
+    const box = $('#search-result');
+    if (!users.length) {
+      box.innerHTML = `<div style="color:#9aa0b4;font-size:13px;text-align:center;padding:20px">没有找到这个人</div>`;
+      return;
+    }
+    box.innerHTML = users
+      .map(
+        (u) => `
+      <div class="row-item" style="border-radius:12px;margin-bottom:6px">
+        ${avatar(u, 'sm')}
+        <div style="flex:1;min-width:0">
+          <div class="nm">${esc(u.nickname)}</div>
+          <div class="ds">${esc(u.bio || u.phone)}</div>
+        </div>
+        <button class="btn-sm ${u.isFriend ? 'ghost' : ''}" onclick="addFriend(${u.id})">
+          ${u.isFriend ? '已添加' : '添加'}
+        </button>
+      </div>`
+      )
+      .join('');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function addFriend(userId) {
+  try {
+    await api('/api/friends', { method: 'POST', body: { userId } });
+    toast('已添加好友');
+    closeSheet();
+    await loadFriends();
+    await loadChats();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+/* ============================ 群聊 ============================ */
+function openNewGroup() {
+  state.sheetPick = new Set();
+  openSheet(`
+    <h4>发起群聊</h4>
+    <div style="max-height:280px;overflow:auto" id="pick-list"></div>
+    <input type="text" id="group-name" placeholder="群聊名称，例如：周末爬山搭子" style="margin-top:12px" />
+    <button class="btn-sm" style="width:100%;height:40px" onclick="createGroup()">创建群聊</button>
+  `);
+  const box = $('#pick-list');
+  box.innerHTML = state.friends
+    .map(
+      (f) => `
+    <label class="row-item" style="border-radius:12px;cursor:pointer">
+      ${avatar(f, 'sm')}
+      <div style="flex:1"><div class="nm">${esc(f.nickname)}</div></div>
+      <input type="checkbox" value="${f.id}" onchange="togglePick(${f.id}, this.checked)" style="width:18px;height:18px;accent-color:#5b6cff" />
+    </label>`
+    )
+    .join('');
+}
+
+function togglePick(id, on) {
+  if (on) state.sheetPick.add(id);
+  else state.sheetPick.delete(id);
+}
+
+async function createGroup() {
+  const name = $('#group-name').value.trim();
+  if (!name) return toast('给群聊起个名字');
+  if (state.sheetPick.size < 1) return toast('至少选择 1 位好友');
+  try {
+    const { chat } = await api('/api/chats/group', {
+      method: 'POST',
+      body: { name, memberIds: [...state.sheetPick] },
+    });
+    closeSheet();
+    toast('群聊已创建');
+    await loadChats();
+    switchTab('chats');
+    openChat(chat.id);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+/* ============================ 发现 ============================ */
+async function renderDiscover() {
+  const el = $('#page-discover');
+  el.innerHTML = `
+    <div class="nav"><div><h3>发现</h3><div class="sub">可能认识的人</div></div></div>
+    <div style="margin:14px 16px 0;border-radius:18px;padding:18px;background:linear-gradient(135deg,#5b6cff,#9b5cff);color:#fff">
+      <div style="font-size:13px;opacity:.85;letter-spacing:1px">TODAY'S MATCH</div>
+      <div style="font-size:20px;font-weight:700;margin-top:6px">今天也有人在等一句你好</div>
+      <div style="font-size:12px;opacity:.8;margin-top:8px">基于你的好友关系推荐 · 点击即可聊天</div>
+    </div>
+    <div id="suggest-list"><div class="empty">正在找人…</div></div>
+  `;
+  try {
+    const { users } = await api('/api/users/suggest');
+    const box = $('#suggest-list');
+    if (!users.length) {
+      box.innerHTML = `<div class="empty">暂时没有推荐，多加点好友吧</div>`;
+      return;
+    }
+    box.innerHTML = users
+      .map(
+        (u) => `
+      <div class="discover-card">
+        ${avatar(u, 'lg')}
+        <div class="info">
+          <div class="nm" style="font-size:15.5px;font-weight:600">${esc(u.nickname)}</div>
+          <div class="ds" style="font-size:12px;color:#9aa0b4;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.bio || '这个人很神秘，什么都没写')}</div>
+          <div style="font-size:11px;color:${u.online ? '#22c55e' : '#b6bccd'};margin-top:4px">${u.online ? '● 在线' : '○ 离线'}</div>
+        </div>
+        <button class="btn-sm" onclick="greet(${u.id})">打招呼</button>
+      </div>`
+      )
+      .join('');
+  } catch (e) {
+    $('#suggest-list').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+async function greet(userId) {
+  try {
+    await api('/api/friends', { method: 'POST', body: { userId } });
+    await loadFriends();
+    await startDirect(userId);
+    toast('已添加好友，说句你好吧');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+/* ============================ 我 ============================ */
+function renderMe() {
+  const el = $('#page-me');
+  const u = state.me;
+  el.innerHTML = `
+    <div class="nav"><div><h3>我</h3></div></div>
+    <div class="profile-head" style="border-radius:0 0 22px 22px;margin:0 0 6px">
+      ${avatar({ ...u, online: false }, 'lg')}
+      <div style="flex:1;min-width:0">
+        <div class="nm">${esc(u.nickname)}</div>
+        <div class="ph">${esc(u.phone)}</div>
+        <div class="ph" style="margin-top:6px">${esc(u.bio || '还没有个性签名')}</div>
+      </div>
+      <button class="btn-sm" style="background:rgba(255,255,255,.22)" onclick="editProfile()">编辑</button>
+    </div>
+    <div class="card">
+      <div class="row-item" onclick="editProfile()">
+        <div style="flex:1"><div class="nm">个人资料</div><div class="ds">昵称、签名</div></div>
+        <svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>
+      </div>
+      <div class="row-item" onclick="toast('当前为 Demo，消息明文存储')">
+        <div style="flex:1"><div class="nm">聊天记录</div><div class="ds">本地缓存 + 服务端同步</div></div>
+        <svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>
+      </div>
+      <div class="row-item" onclick="toast('设置页待接入')">
+        <div style="flex:1"><div class="nm">设置</div><div class="ds">通知、隐私、黑名单</div></div>
+        <svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row-item" onclick="logout()">
+        <div style="flex:1;color:#ff4d67;font-weight:600">退出登录</div>
+      </div>
+    </div>
+    <div style="text-align:center;color:#b6bccd;font-size:11px;padding:18px 0 26px">微光 Lumi v1.0.0 · 服务端已连接</div>
+  `;
+}
+
+function editProfile() {
+  openSheet(`
+    <h4>编辑资料</h4>
+    <input type="text" id="edit-nick" placeholder="昵称" value="${esc(state.me.nickname)}" />
+    <input type="text" id="edit-bio" placeholder="个性签名" value="${esc(state.me.bio || '')}" />
+    <button class="btn-sm" style="width:100%;height:40px" onclick="saveProfile()">保存</button>
+  `);
+}
+
+async function saveProfile() {
+  try {
+    const nickname = $('#edit-nick').value.trim();
+    const bio = $('#edit-bio').value.trim();
+    const { user } = await api('/api/me', { method: 'PATCH', body: { nickname, bio } });
+    state.me = user;
+    closeSheet();
+    renderMe();
+    toast('已保存');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+/* ============================ 弹层 / Tab ============================ */
+function openSheet(html) {
+  $('#sheet').innerHTML = html;
+  $('#sheet-mask').classList.add('show');
+}
+function closeSheet() {
+  $('#sheet-mask').classList.remove('show');
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  $('#page-chat').classList.remove('show');
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
+  ['chats', 'contacts', 'discover', 'me'].forEach((k) => {
+    const p = $('#page-' + k);
+    if (p) p.classList.toggle('hidden', k !== tab);
+  });
+  $('#main-scroll').scrollTop = 0;
+
+  if (tab === 'chats') renderChats();
+  if (tab === 'contacts') renderContacts();
+  if (tab === 'discover') renderDiscover();
+  if (tab === 'me') renderMe();
+}
+
+document.querySelectorAll('.tab').forEach((t) => {
+  t.onclick = () => switchTab(t.dataset.tab);
+});
+
+function openSecondDevice() {
+  const win = window.open(
+    location.pathname + '?as=13800000002',
+    '_blank',
+    'width=470,height=900,menubar=no,toolbar=no'
+  );
+  if (!win) toast('浏览器拦截了新窗口，请允许弹窗');
+}
+
+/* ============================ 启动 ============================ */
+function tickClock() {
+  const d = new Date();
+  $('#clock').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+tickClock();
+setInterval(tickClock, 20000);
+
+async function boot() {
+  const as = new URLSearchParams(location.search).get('as');
+  if (as && !store.get('token')) {
+    $('#in-phone').value = as;
+    $('#in-pwd').value = '123456';
+    try {
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: { phone: as, password: '123456' },
+      });
+      state.token = data.token;
+      store.set('token', data.token);
+    } catch (e) {
+      toast('自动登录失败：' + e.message);
+    }
+  }
+  if (state.token) {
+    try {
+      await enterApp();
+      return;
+    } catch {
+      store.del('token');
+      state.token = null;
+    }
+  }
+  $('#view-app').classList.add('hidden');
+  $('#view-login').classList.remove('hidden');
+}
+
+boot();
+</script>
+</body>
+</html>
