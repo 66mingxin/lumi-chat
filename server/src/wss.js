@@ -183,7 +183,7 @@ class WsServer extends EventEmitter {
       'HTTP/1.1 101 Switching Protocols\r\n' +
         'Upgrade: websocket\r\n' +
         'Connection: Upgrade\r\n' +
-        `Sec-WebSocket-Accept: ${accept}\r\r\n`
+        `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
     );
 
     const conn = new Conn(socket, req);
