@@ -1,0 +1,14 @@
+# 运行时数据（数据库、上传文件、密钥）
+server/data/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+
+# 系统
+.DS_Store
+Thumbs.db
